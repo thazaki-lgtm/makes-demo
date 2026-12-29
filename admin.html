@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>営業部長AI｜管理者画面（デモ）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+<img src="assets/logo.png" alt="makes"><span class="prod">営業部長AI</span><span class="kind">管理者</span>
+<span class="sp"></span><span class="chip" id="aiChip"></span>
+<div class="me"><div class="av">伊</div><div>伊地知部長<br><span class="muted">マネージャー（サンプル）</span></div></div>
+</header>
+<div class="app">
+<nav id="nav" aria-label="メニュー">
+<h2>MANAGEMENT</h2>
+<button data-v="team">チームの状況<span class="bd" id="bdTeam"></span></button>
+<button data-v="person">担当者別</button>
+<h2>KNOWLEDGE</h2>
+<button data-v="knowledge">知見の登録</button>
+<div class="foot"><button class="gh" id="reset">デモデータを初期化</button></div>
+</nav>
+<main>
+<div class="lead"><div><small id="vEn"></small><h2 id="vTitle"></h2></div><div id="vSide"></div></div>
+
+<section id="v-team" hidden>
+<div class="kpis" id="kpis"></div>
+<div class="card mb"><div class="ch"><h3>メンバー一覧</h3><span class="muted">行を押すと担当者別の画面へ</span></div>
+<div class="scroll"><table class="tbl"><thead><tr><th>担当</th><th>今月のアポ（目標8件）</th><th class="r">成約</th><th>初契約までの日数</th><th>AI採点（前月比）</th><th>状態</th></tr></thead><tbody id="memBody"></tbody></table></div></div>
+<div class="g2 mb">
+<div class="card"><div class="ch"><h3>チームのアポ数・成約数の推移</h3></div><div class="cv"><canvas id="cTeam" role="img" aria-label="チームのアポ数と成約数の月別推移"></canvas></div></div>
+<div class="card"><div class="ch"><h3>購入アポ（1件6万円）の効果</h3></div><div class="cv"><canvas id="cPa" role="img" aria-label="購入アポの成約率と1成約あたり費用の推移"></canvas></div><p class="muted" style="margin:8px 0 0">成約率が上がるほど、1成約あたりのアポ費用が下がります。</p></div>
+</div>
+<div class="g2 mb">
+<div class="card"><div class="ch"><h3>通知</h3><button id="wkBtn" style="min-height:34px;font-size:13px">AIで週次サマリー</button></div><ul class="notes" id="notes"></ul><span class="muted" id="wkStat" aria-live="polite"></span><div class="gen" id="wkOut"></div></div>
+<div class="card"><div class="ch"><h3>初契約までの日数</h3></div><div class="hb" id="firstBars"></div>
+<div class="lg"><span><i style="background:var(--brown2)"></i>目標以内に成約</span><span><i style="background:var(--warn)"></i>目標超過で成約</span><span><i style="background:#cdb895"></i>未成約（経過日数）</span><span><i style="background:var(--ink);width:2px"></i>目標90日</span></div></div>
+</div>
+<div class="g21">
+<div class="card"><div class="ch"><h3>面談の目的と結果</h3><div class="tabs" id="mFilter"></div></div>
+<div class="scroll"><table class="tbl"><thead><tr><th>担当</th><th>面談</th><th>目的（100点）</th><th class="r">自己</th><th>AI採点</th><th>状態</th></tr></thead><tbody id="mBody"></tbody></table></div></div>
+<div class="card" id="mDetail"></div>
+</div>
+</section>
+
+<section id="v-person" hidden>
+<div class="persons" id="persons" role="group" aria-label="担当者の選択"></div>
+<div class="kpis" id="pKpis"></div>
+<div class="g3 mb">
+<div class="card"><div class="ch"><h3>アポ数・成約数</h3></div><div class="cv s"><canvas id="cpApo" role="img" aria-label="担当者のアポ数と成約数の推移"></canvas></div></div>
+<div class="card"><div class="ch"><h3>成長の推移（AI採点）</h3></div><div class="cv s"><canvas id="cpScore" role="img" aria-label="担当者のAI採点の推移"></canvas></div></div>
+<div class="card"><div class="ch"><h3>フェーズ別の習熟度</h3></div><div class="cv s"><canvas id="cpMast" role="img" aria-label="担当者のフェーズ別習熟度"></canvas></div></div>
+</div>
+<div class="g2">
+<div class="card"><div class="ch"><h3>ロープレ設計</h3></div>
+<div class="sw" id="pSW"></div>
+<div class="axis" role="group" aria-label="育成の方針">
+<button data-ax="grow"><b>強みを伸ばす</b><span>得意な型を磨き、再現性を高める</span></button>
+<button data-ax="fix"><b>弱みを改善する</b><span>つまずく場面を集中的に練習する</span></button>
+</div>
+<div class="row"><button class="pri" id="rpRun">AIでロープレを設計する</button><span class="muted" id="rpStat" aria-live="polite"></span></div>
+<div id="rpOut"></div>
+<p class="muted" style="margin:12px 0 0">※本番では、弊社コンサルタントのヒアリングをもとに、評価観点を伊地知様と確定します。</p>
+</div>
+<div class="card"><div class="ch"><h3>1on1のアドバイス</h3></div>
+<p class="muted" style="margin-top:0">数字・面談の結果・AI採点から、次の1on1で伝えることをAIが提案します。</p>
+<div class="row"><button class="pri" id="ooRun">次の1on1の準備をする</button><span class="muted" id="ooStat" aria-live="polite"></span></div>
+<div id="ooOut"></div>
+</div>
+</div>
+</section>
+
+<section id="v-knowledge" hidden>
+<div class="card mb"><div class="ch"><h3>本番での知見の集め方</h3><span class="muted">デモの知見は架空のサンプルです</span></div>
+<div class="proc">
+<div><b>STEP 1</b><strong>ヒアリング（全3回）</strong>弊社コンサルタントが、伊地知様・トップセールス・マネージャーに伺う</div>
+<div><b>STEP 2</b><strong>AIへの反映</strong>ヒアリング内容と商談の記録・LINEの添削から、弊社が知見を整理して登録</div>
+<div><b>STEP 3</b><strong>精度の確認</strong>伊地知様たちに試していただき、回答や採点のずれを修正</div>
+<div><b>STEP 4</b><strong>運用しながら更新</strong>成功した面談のやり方を、継続的に知見へ追加</div>
+</div></div>
+<div class="g21">
+<div class="card">
+<div class="ch"><h3>登録済みの知見</h3><div class="tabs" id="kTabs"></div></div>
+<div class="scroll"><table class="tbl"><thead><tr><th>フェーズ</th><th>知見</th><th>出所</th><th></th></tr></thead><tbody id="kBody"></tbody></table></div>
+<div class="kadd"><label class="sr" for="kPh">フェーズ</label><select id="kPh"><option value="intro">紹介獲得</option><option value="sales" selected>セールス・申込</option><option value="close">引き渡し・決済</option></select><label class="sr" for="kNew">知見</label><input id="kNew" placeholder="例：面談の冒頭で、前回の宿題を必ず確認する"><button class="pri" id="kAdd">追加</button></div>
+<div class="row" style="margin-top:10px"><label class="muted" style="display:flex;align-items:center;gap:6px">素材を取り込む（商談の記録・LINE添削など）<input type="file" id="kFile" multiple style="width:auto;font-size:13px;border:0;padding:0"></label></div>
+</div>
+<div class="stack">
+<div class="card"><div class="ch"><h3>フェーズ別の知見の数</h3></div><div class="dist" id="kDist"></div></div>
+<div class="card"><div class="ch"><h3>知見が届く先</h3></div>
+<table class="tbl"><tbody><tr><td>営業担当者</td><td class="muted">相談・目的設定・AI採点・文面作成</td></tr><tr><td>管理者</td><td class="muted">ロープレ設計・1on1・週次サマリー</td></tr></tbody></table>
+<p class="muted" style="margin:10px 0 0">上長を切り替えると、AIの回答もその上長の考え方に変わります。</p></div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="assets/common.js"></script>
+<script>
+{
+const V={team:['TEAM','チームの状況'],person:['MEMBER','担当者別（成長・ロープレ・1on1）'],knowledge:['KNOWLEDGE','知見の登録']};
+let v,sel=null,person='B',mf='all',kt='all';
+const cur=navInit(V,(nv,arg)=>{v=nv;if(arg){if(nv==='team'){sel=+arg;mf='all'}if(nv==='person')person=arg}render()});
+aiChip($('aiChip'));
+$('reset').onclick=()=>{resetDemo();sel=null;render();toast('デモデータを初期化しました')};
+function render(){
+ setNav(v);Object.keys(V).forEach(k=>$('v-'+k).hidden=k!==v);
+ $('vEn').textContent=V[v][0];$('vTitle').textContent=V[v][1];
+ $('vSide').innerHTML=v==='knowledge'?`<label class="f" for="bossSel" style="margin-top:0">上長を選択（上長ごとに別のAI）</label><select id="bossSel" style="width:min(100%,240px)">${BOSS.map(b=>`<option value="${b.id}"${b.id===S.boss?' selected':''}>${esc(b.n)}</option>`).join('')}</select>`:'<span class="muted">部下のデータは架空のサンプルです</span>';
+ $('bossSel')?.addEventListener('change',e=>{S.boss=e.target.value;save();render();toast(`上長を${bossName()}に切り替えました`)});
+ $('bdTeam').textContent=notes().filter(n=>n[0]==='w').length||'';
+ ({team:rTeam,person:rPerson,knowledge:rKn})[v]();
+}
+
+function rTeam(){
+ const fin=REPS.filter(r=>r.first),avgFirst=Math.round(sum(fin.map(r=>r.first))/fin.length);
+ const apo=sum(REPS.map(r=>r.apo[5])),apoP=sum(REPS.map(r=>r.apo[4])),deal=sum(REPS.map(r=>r.deal[5])),dealP=sum(REPS.map(r=>r.deal[4]));
+ const pa=PA[2],pp=PA[1],rate=Math.round(pa.deal/pa.apo*100),rateP=Math.round(pp.deal/pp.apo*100),cost=Math.round(APO_COST*pa.apo/pa.deal/10000);
+ const setR=Math.round(S.recs.filter(x=>x.g100).length/S.recs.length*100);
+ const d=(a,b,u)=>{const x=a-b;return `<i class="${x>=0?'up':'dn'}">前月比 ${x>=0?'+':''}${x}${u}</i>`};
+ $('kpis').innerHTML=[[avgFirst<=GOAL_DAYS?'g':'w','初契約までの平均日数',avgFirst+'日',`<i>目標${GOAL_DAYS}日（成約済み${fin.length}名）</i>`],['','今月のアポ数',apo+'件',d(apo,apoP,'件')],['','今月の成約数',deal+'件',d(deal,dealP,'件')],['','購入アポの成約率',rate+'%',`${d(rate,rateP,'pt')}<i>1成約あたり約${cost}万円</i>`],[setR<100?'w':'g','面談の目的設定率',setR+'%',`<i>今週の面談${S.recs.length}件</i>`]].map(k=>`<div class="kpi ${k[0]}"><span>${k[1]}</span><b>${k[2]}</b>${k[3]}</div>`).join('');
+ $('memBody').innerHTML=REPS.map(r=>{const s=last(r.score),ps=prev(r.score),dl=ps!=null?s-ps:null,w=r.apo[5]/GOAL_APO<.5||(!r.first&&r.days>=GOAL_DAYS)||s<60;
+  return `<tr class="ck" data-p="${r.id}" tabindex="0"><td><b>${esc(r.name)}</b><br><span class="muted">${esc(r.lv)}</span></td><td>${mbar(r.apo[5],GOAL_APO,r.apo[5]/GOAL_APO<.5?'w':r.apo[5]>=GOAL_APO?'g':'',r.apo[5]+'件')}</td><td class="r en">${r.deal[5]}件</td><td>${r.first?`<span class="tag ${r.first<=GOAL_DAYS?'g':'w'}">${r.first}日</span>`:`<span class="tag">未成約・${r.days}日経過</span>`}</td><td>${mbar(s,100,s<60?'w':'',`${s}点${dl!=null?` (${dl>=0?'+':''}${dl})`:''}`)}</td><td><span class="tag ${w?'w':'g'}">${w?'要フォロー':'順調'}</span></td></tr>`}).join('');
+ chart('cTeam',{type:'bar',data:{labels:MON,datasets:[{label:'アポ数',data:MON.map((_,i)=>sum(REPS.map(r=>r.apo[i]))),backgroundColor:C.brown2,borderRadius:4},{label:'成約数',data:MON.map((_,i)=>sum(REPS.map(r=>r.deal[i]))),backgroundColor:C.gold,borderRadius:4}]},options:{scales:{y:{beginAtZero:true,ticks:{precision:0}},x:{grid:{display:false}}}}});
+ chart('cPa',{data:{labels:PA.map(x=>x.m),datasets:[{type:'line',label:'成約率（%）',data:PA.map(x=>Math.round(x.deal/x.apo*100)),borderColor:C.brown,backgroundColor:C.brown,yAxisID:'y',tension:.3,pointRadius:5},{type:'bar',label:'1成約あたりのアポ費用（万円）',data:PA.map(x=>Math.round(APO_COST*x.apo/x.deal/10000)),backgroundColor:C.sand,borderRadius:4,yAxisID:'y1'}]},options:{scales:{y:{position:'left',min:0,max:50,title:{display:true,text:'成約率 %'}},y1:{position:'right',min:0,grid:{display:false},title:{display:true,text:'万円'}},x:{grid:{display:false}}}}});
+ const ns=notes();
+ $('notes').innerHTML=ns.length?ns.map(x=>`<li ${x[3]!=null?`data-go="r" data-id="${x[3]}"`:`data-go="p" data-p="${x[4]}"`} tabindex="0"><span class="tag ${x[0]}">${x[1]}</span><span>${esc(x[2])}</span></li>`).join(''):'<li>新しい通知はありません</li>';
+ $('firstBars').innerHTML=REPS.map(r=>{const dd=r.first||r.days,c=r.first?(r.first<=GOAL_DAYS?'':'w'):'p';return `<div class="hr"><span>${esc(r.name)}</span><div class="ht"><i class="${c}" style="width:${Math.min(100,dd/180*100)}%"></i><u style="left:50%"></u></div><span class="muted">${r.first?r.first+'日':'未・'+r.days+'日'}</span></div>`}).join('');
+ $('mFilter').innerHTML=[['all','すべて'],['w','要フォロー'],['g','成功例の候補']].map(f=>`<button data-f="${f[0]}" aria-pressed="${mf===f[0]}">${f[1]} <small>${f[0]==='all'?S.recs.length:S.recs.filter(x=>recState(x)[0]===f[0]).length}</small></button>`).join('');
+ const R=S.recs.filter(x=>mf==='all'||recState(x)[0]===mf);
+ $('mBody').innerHTML=R.map(x=>{const st=recState(x),r=repOf(x.rep);return `<tr class="ck ${x.isNew?'new':''}" data-id="${x.id}" tabindex="0" aria-selected="${x.id===sel}"><td>${esc(r.name)}<br><span class="muted">${esc(r.lv)}</span></td><td>${esc(x.type)}</td><td>${x.g100?esc(x.g100):'<span class="tag w">未設定</span>'}</td><td class="r en">${x.score!=null?x.score+'点':'—'}</td><td>${x.ai!=null?mbar(x.ai,100,x.ai<=60?'w':x.ai>=85?'g':'',x.ai+'点'):'—'}</td><td><span class="tag ${st[0]}">${st[1]}</span></td></tr>`}).join('')||'<tr><td colspan="6" class="muted">該当する面談はありません</td></tr>';
+ rDetail();
+}
+function rDetail(){
+ const s=S.recs.find(x=>x.id===sel);
+ if(!s){$('mDetail').innerHTML='<div class="empty">面談または通知を選ぶと、<br>目的・結果・AIの講評が表示されます。</div>';return}
+ const r=repOf(s.rep),st=recState(s);
+ $('mDetail').innerHTML=`<div class="ch"><h3>${esc(r.name)}｜${esc(s.type)}</h3><span class="tag ${st[0]}">${st[1]}</span></div>
+${s.ai!=null?`<div class="vs" style="margin-bottom:14px"><div><span>自己評価</span><b>${s.score}点</b></div><div class="ai"><span>AI採点</span><b>${s.ai}点</b></div></div>`:''}
+<dl class="dt"><dt>100点の目的</dt><dd>${esc(s.g100||'未設定')}</dd><dt>最低70点</dt><dd>${esc(s.g70||'未設定')}</dd><dt>AIのひとこと</dt><dd>${esc(s.cmt||'—')}</dd>${s.good?`<dt>良かった点</dt><dd>${arr(s.good).map(esc).join('<br>')}</dd><dt>改善点</dt><dd>${arr(s.imp).map(esc).join('<br>')}</dd><dt>次の一手</dt><dd>${esc(s.next)}</dd>`:''}</dl>
+<div class="row" style="margin-top:16px">${s.ai>=85?(s.shared?'<span class="tag g">成功例として知見に追加済み</span>':'<button class="pri" id="shBtn">成功例として知見に追加</button>'):''}${!s.g100?'<button id="nudge">目的の設定を促す</button>':''}<button id="toP">${esc(r.name)}の詳細へ</button><span class="muted" id="shStat" aria-live="polite"></span></div>
+${s.ai>=85&&!s.shared?'<p class="muted" style="margin:8px 0 0">この面談のやり方をAIが知見にまとめ、全員の相談・採点に反映します。</p>':''}`;
+ $('shBtn')?.addEventListener('click',()=>share(s));
+ $('nudge')?.addEventListener('click',()=>toast(`${r.name}に「面談前に目的を設定しましょう」と通知しました（デモ）`));
+ $('toP').onclick=()=>location.hash='person-'+s.rep;
+}
+async function share(s){
+ busy($('shBtn'),'shStat',true,'AIが知見にまとめています…');
+ let r=await ai(`${role()}\n高評価だった新人の面談から、他の営業担当も再現できる知見を1つ抽出します。\n\n面談の種類：${s.type}\n100点の目的：${s.g100}\n良かった点：${arr(s.good).join('／')}\n\n次のJSONだけを返してください：{"phase":"intro か sales か close","text":"誰でも真似できる行動として60字以内"}`,true);
+ if(!r||!r.text||!PH.some(x=>x.id===r.phase))r={phase:s.type.includes('紹介')?'intro':'sales',text:'紹介は、ご契約後の満足度を確認してから「同じ部署で投資に関心がある30代」など人物像を具体的に挙げて依頼する'};
+ (S.kn[S.boss][r.phase]??=[]).push(`【成功例】${r.text}（${repOf(s.rep).name}の面談より）`);
+ s.shared=true;save();toast(`「${phn(r.phase)}」の知見に追加しました。「知見の登録」で確認できます`);render();
+}
+const pick=id=>{sel=id;rTeam();$('mDetail').scrollIntoView({behavior:'smooth',block:'nearest'})};
+$('mBody').onclick=e=>{const t=e.target.closest('tr[data-id]');if(t)pick(+t.dataset.id)};
+$('memBody').onclick=e=>{const t=e.target.closest('tr[data-p]');if(t)location.hash='person-'+t.dataset.p};
+$('notes').onclick=e=>{const l=e.target.closest('li[data-go]');if(!l)return;if(l.dataset.go==='r'){mf='all';pick(+l.dataset.id)}else location.hash='person-'+l.dataset.p};
+$('mFilter').onclick=e=>{const b=e.target.closest('[data-f]');if(b){mf=b.dataset.f;rTeam()}};
+['mBody','memBody','notes'].forEach(id=>$(id).addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr,li')){e.preventDefault();e.target.click()}}));
+$('wkBtn').onclick=async()=>{
+ busy($('wkBtn'),'wkStat',true,'AIがまとめています…');const o=$('wkOut');o.textContent='';
+ const r=await ai(`${role()}\nマネージャー向けに、今週のチームの状況を週次サマリーにまとめます。\n\nチームの数字:\n${REPS.map(repData).join('\n')}\n購入アポ：${PA.map(x=>`${x.m} ${x.apo}件中${x.deal}件成約`).join('、')}\n\n今週の通知:\n${notes().map(x=>`${x[1]}：${x[2]}`).join('\n')}\n\n「今週の状況」「優先して声をかけるべき人と理由」「来週の打ち手」の3つを、合計250字程度で。見出しは【】で囲む。`,false);
+ o.textContent=r||`【今週の状況】チームのアポは月21件で、担当Eが8件と目標を達成。購入アポの成約率は30%まで改善しています。\n【優先して声をかけるべき人】担当B：自己評価とAI採点の差が20点。前提知識を伝える前に合意を求める癖が続いています。担当C：目的を決めずに面談に臨もうとしています。\n【来週の打ち手】担当Bは「弱みを改善する」ロープレを設計。担当Eの紹介の頼み方を成功例として全員に共有。\n${NOTE}`;
+ busy($('wkBtn'),'wkStat',false);
+};
+
+function rPerson(){
+ $('persons').innerHTML=REPS.map(r=>`<button data-p="${r.id}" aria-pressed="${r.id===person}">${esc(r.name)} <small>${esc(r.lv)}</small></button>`).join('');
+ const r=repOf(person),s=last(r.score),ps=prev(r.score);
+ $('pKpis').innerHTML=[['','入社からの日数',r.days+'日',`<i>${esc(r.lv)}</i>`],[r.first?(r.first<=GOAL_DAYS?'g':'w'):'','初契約までの日数',r.first?r.first+'日':'未成約',`<i>${r.first?(r.first<=GOAL_DAYS?'目標90日以内':'目標90日を超過'):`経過${r.days}日`}</i>`],[r.apo[5]/GOAL_APO<.5?'w':'','今月のアポ数',`${r.apo[5]}<small> / ${GOAL_APO}件</small>`,'<i>目標8件</i>'],['','今月の成約数',r.deal[5]+'件','<i>直近の月</i>'],[s<60?'w':'','AI採点（最新）',s+'点',ps!=null?`<i class="${s-ps>=0?'up':'dn'}">前月比 ${s-ps>=0?'+':''}${s-ps}点</i>`:'<i>初回</i>']].map(k=>`<div class="kpi ${k[0]}"><span>${k[1]}</span><b>${k[2]}</b>${k[3]}</div>`).join('');
+ chart('cpApo',{type:'bar',data:{labels:MON,datasets:[{label:'アポ数',data:r.apo,backgroundColor:C.brown2,borderRadius:4},{label:'成約数',data:r.deal,backgroundColor:C.gold,borderRadius:4},{type:'line',label:'目標アポ',data:MON.map(()=>GOAL_APO),borderColor:C.sub,borderDash:[5,4],pointRadius:0,borderWidth:1.5}]},options:{scales:{y:{beginAtZero:true,max:10,ticks:{precision:0}},x:{grid:{display:false}}}}});
+ chart('cpScore',{type:'line',data:{labels:MON,datasets:[{label:'AI採点',data:r.score,borderColor:C.brown2,backgroundColor:C.brown2,tension:.3,pointRadius:4},{label:'目安70点',data:MON.map(()=>70),borderColor:C.sub,borderDash:[5,4],pointRadius:0,borderWidth:1.5}]},options:{scales:{y:{min:0,max:100},x:{grid:{display:false}}}}});
+ chart('cpMast',{type:'radar',data:{labels:PH.map(p=>p.n),datasets:[{label:r.name,data:PH.map(p=>r.mast[p.id]),borderColor:C.brown2,backgroundColor:'rgba(176,141,87,.25)',pointBackgroundColor:C.brown2},{label:'担当E（成功モデル）',data:PH.map(p=>REPS[4].mast[p.id]),borderColor:C.ok,backgroundColor:'transparent',borderDash:[5,4],pointRadius:2}]},options:{scales:radarScale}});
+ $('pSW').innerHTML=`<div class="s"><b>強み</b>${esc(r.str)}</div><div class="k"><b>弱み</b>${esc(r.weak)}</div>`;
+ const ax=S.ax[r.id]||(r.mast.sales>=70?'grow':'fix');S.ax[r.id]=ax;
+ document.querySelectorAll('[data-ax]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ax===ax));
+ rRp();rOo();
+}
+$('persons').onclick=e=>{const b=e.target.closest('[data-p]');if(b)location.hash='person-'+b.dataset.p};
+document.querySelector('.axis').onclick=e=>{const b=e.target.closest('[data-ax]');if(!b)return;S.ax[person]=b.dataset.ax;save();document.querySelectorAll('[data-ax]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+function rRp(){
+ const rp=S.rp[person];if(!rp){$('rpOut').innerHTML='';return}
+ const P=arr(rp.points),mx=Math.max(...P.map(p=>+p.w||0),1);
+ $('rpOut').innerHTML=`<div style="margin-top:16px;display:grid;gap:12px">
+<div class="row"><span class="tag a">${rp.axis==='grow'?'強みを伸ばす':'弱みを改善する'}</span><b style="color:var(--brown)">${esc(rp.title)}</b></div>
+<table class="tbl"><tbody><tr><td class="muted" style="width:7em">お客様役</td><td>${esc(rp.persona)}</td></tr><tr><td class="muted">場面</td><td>${esc(rp.situation)}</td></tr><tr><td class="muted">投げかける反論</td><td>${arr(rp.objections).map(s=>`「${esc(s)}」`).join('<br>')}</td></tr></tbody></table>
+<div class="goals"><div class="goal"><b>100点</b><p style="font-size:14px">${esc(rp.g100)}</p></div><div class="goal min"><b>最低70点</b><p style="font-size:14px">${esc(rp.g70)}</p></div></div>
+<table class="tbl"><thead><tr><th>評価する観点</th><th>配点</th><th>見るポイント</th></tr></thead><tbody>${P.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td style="width:30%">${mbar(+p.w||0,mx,'',(+p.w||0)+'点')}</td><td class="muted">${esc(p.look)}</td></tr>`).join('')}</tbody></table>
+<div class="note"><b>マネージャーからの声かけ</b><br>${esc(rp.tip)}</div>
+${rp._s?`<p class="muted" style="margin:0">${NOTE}</p>`:''}
+<p class="muted" style="margin:0">この評価観点は、${esc(repOf(person).name)}の「振り返り・AI採点」と「今日のアクション」にも反映されます。</p></div>`;
+}
+$('rpRun').onclick=async()=>{
+ const r=repOf(person),axis=S.ax[r.id];
+ busy($('rpRun'),'rpStat',true,'AIがロープレを設計しています…');
+ let x=await ai(`${role()}\nマネージャーが部下のロープレ（面談練習）を設計するのを手伝います。方針は「${axis==='grow'?'強みを伸ばす：得意な型を磨き、再現性を高める':'弱みを改善する：つまずく場面を集中的に練習する'}」です。\n\n上長の知見:\n${knText()}\n\n部下のデータ:\n${repData(r)}\n\n次のJSONだけを返してください：{"title":"ロープレのテーマを25字以内","persona":"お客様役の設定（年代・職業・性格・状況）を60字以内。架空","situation":"練習する場面を60字以内","objections":["お客様役が投げかける反論を3つ、お客様の言葉で"],"g100":"このロープレの100点を30字以内","g70":"最低70点を30字以内","points":[{"name":"評価観点名","look":"見るポイントを40字以内","w":配点}],"tip":"マネージャーから本人への声かけを60字以内"}。pointsは4つ、配点の合計は100。方針に合わせて配点に強弱をつけること。`,true);
+ if(!x||!x.title)x=axis==='grow'?{title:`強み「${r.str}」を再現できる型にする`,persona:'40代・公務員。慎重な性格で、投資には興味があるが損を極端に嫌う。（架空）',situation:'2回目の面談。前回の不安の話を深め、物件のご提案につなげる場面',objections:['興味はあるけど、損をしたら嫌なんですよね','妻にも相談しないと決められません','他社の話も聞いてみたいです'],g100:'物件のご提案の日程を、ご家族同席で確定',g70:'損への不安の正体を、お客様の言葉で特定',points:[{name:'強みの発揮',look:'強みを、話の冒頭から意識して使えているか',w:40},{name:'前提知識の提供',look:'金利と不動産の長期推移を数字で示せたか',w:20},{name:'反論への対応',look:'否定せず、理由を聞いてから答えたか',w:20},{name:'次回アクションの確定',look:'中盤で次回の日程を仮押さえしたか',w:20}],tip:'あなたの強みは再現できる武器です。今回は「なぜうまくいったか」を言葉にしてみましょう。',_s:true}:{title:'つまずく場面を集中的に練習する',persona:'30代・会社員（上場企業）。前向きだが決断を先延ばしにしがち。（架空）',situation:'クロージング面談。お客様が「今すぐでなくても」と言い出す場面',objections:['今すぐ始めなくてもいいかなと思っていて','金利が上がったら損しませんか？','少し考えさせてください'],g100:'申込の合意',g70:'次回の面談日程をその場で確定',points:[{name:'前提知識の提供',look:'合意を求める前に、金利と不動産の長期推移を伝えたか',w:35},{name:'反論の理由を聞く',look:'「今すぐでなくても」の理由を一度聞いてから答えたか',w:30},{name:'次回アクションの確定',look:'結論が出なくても次回の日程を決めたか',w:20},{name:'ニーズの再確認',look:'お客様自身の不安の言葉に立ち返れたか',w:15}],tip:'弱みは場数で必ず変わります。まずは「理由を聞く」の一点だけを意識しましょう。',_s:true};
+ S.rp[r.id]={axis,...x};save();busy($('rpRun'),'rpStat',false);rRp();toast(`${r.name}のロープレを設計しました。本人の「今日のアクション」にも表示されます`);
+};
+function rOo(){
+ const o=S.oo[person];if(!o){$('ooOut').innerHTML='';return}
+ $('ooOut').innerHTML=`<div style="margin-top:16px;display:grid;gap:12px">
+<div class="goal min"><b>いまの状況</b><p style="font-size:14px;font-weight:500">${esc(o.summary)}</p></div>
+<table class="tbl"><tbody><tr><td class="muted" style="width:7em">まず認めること</td><td>${esc(o.praise)}</td></tr><tr><td class="muted">話すテーマ</td><td><ol style="margin:0;padding-left:18px">${arr(o.topics).map(s=>`<li>${esc(s)}</li>`).join('')}</ol></td></tr><tr><td class="muted">投げかける質問</td><td>${arr(o.ask).map(s=>`「${esc(s)}」`).join('<br>')}</td></tr></tbody></table>
+<div class="note"><b>1on1の後に決める宿題</b><br>${esc(o.action)}</div>${o._s?`<p class="muted" style="margin:0">${NOTE}</p>`:''}</div>`;
+}
+$('ooRun').onclick=async()=>{
+ const r=repOf(person),rc=S.recs.filter(x=>x.rep===r.id);
+ busy($('ooRun'),'ooStat',true,'AIが1on1の準備をしています…');
+ let x=await ai(`${role()}\nマネージャーが部下との1on1を準備するのを手伝います。マネージャーは忙しいので、短く具体的に。\n\n上長の知見:\n${knText()}\n\n部下のデータ:\n${repData(r)}\n直近の面談：${rc.map(x=>`${x.type}／目的「${x.g100||'未設定'}」／自己${x.score??'-'}点・AI${x.ai??'-'}点／${x.cmt||''}`).join('｜')||'なし'}\n\n次のJSONだけを返してください：{"summary":"いまの状況を60字以内","praise":"まず認めることを50字以内","topics":["話すテーマを3つ、各40字以内"],"ask":["本人に投げかける質問を2つ、本人への言い回しで"],"action":"1on1の後に決める宿題を40字以内"}`,true);
+ if(!x||!x.summary){const s=last(r.score);x={summary:`入社${r.days}日。今月のアポは${r.apo[5]}件で、AI採点は${s}点。${r.first?'初契約は達成済み':'初契約はまだ'}。`,praise:`強み「${r.str}」は確実に伸びている。具体的な場面を挙げて伝える。`,topics:[`弱み「${r.weak}」が出た直近の面談を一緒に振り返る`,`アポを目標${GOAL_APO}件に近づけるため、紹介の依頼先を一緒に洗い出す`,'次の面談の100点と最低70点を、その場で一緒に決める'],ask:['最近の面談で、一番手応えがあったのはどの場面？','次の面談で、どこが一番不安？'],action:'今週中に、紹介の依頼を2件行う',_s:true}}
+ S.oo[r.id]=x;save();busy($('ooRun'),'ooStat',false);rOo();
+};
+
+function rKn(){
+ $('kTabs').innerHTML=[['all','すべて',sum(PH.map(p=>knList(p.id).length))],...PH.map(p=>[p.id,p.n,knList(p.id).length])].map(x=>`<button data-k="${x[0]}" aria-pressed="${kt===x[0]}">${x[1]} <small>${x[2]}</small></button>`).join('');
+ const rows=PH.filter(p=>kt==='all'||kt===p.id).flatMap(p=>knList(p.id).map((t,i)=>({p:p.id,t,i})));
+ $('kBody').innerHTML=rows.length?rows.map(x=>{const s=src(x.t);return `<tr><td><span class="tag a">${phn(x.p)}</span></td><td>${esc(s[2])}</td><td><span class="tag ${s[0]}">${s[1]}</span></td><td class="r"><button class="gh" data-p="${x.p}" data-i="${x.i}" style="min-height:32px;font-size:12px;color:var(--sub)">削除</button></td></tr>`}).join(''):'<tr><td colspan="4" class="muted">まだ知見がありません</td></tr>';
+ const mx=Math.max(1,...PH.map(p=>knList(p.id).length));
+ $('kDist').innerHTML=PH.map(p=>{const l=knList(p.id),g=l.filter(t=>t.startsWith('【成功例】')).length;return `<div><span style="font-size:13px">${p.n}${g?` <span class="tag g">成功例 ${g}</span>`:''}</span>${mbar(l.length,mx,'',l.length+'件')}</div>`}).join('');
+}
+$('kTabs').onclick=e=>{const b=e.target.closest('[data-k]');if(b){kt=b.dataset.k;rKn()}};
+$('kBody').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;S.kn[S.boss][b.dataset.p].splice(+b.dataset.i,1);save();rKn()};
+$('kAdd').onclick=()=>{const t=$('kNew').value.trim();if(!t){$('kNew').focus();return}const p=$('kPh').value;(S.kn[S.boss][p]??=[]).push(t);$('kNew').value='';kt=p;save();rKn();toast('知見を登録しました。営業担当者と管理者のAIに反映されます')};
+$('kNew').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('kAdd').click()};
+$('kFile').onchange=e=>{const p=$('kPh').value;[...e.target.files].forEach(f=>(S.kn[S.boss][p]??=[]).push(`【取り込んだ素材】${f.name}（デモでは名前のみ）`));e.target.value='';save();rKn()};
+v=cur();const a0=location.hash.slice(1).split('-')[1];if(a0){if(v==='team')sel=+a0;if(v==='person')person=a0}
+render();
+}
+</script>
+</body>
+</html>

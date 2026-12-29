@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>営業部長AI｜営業担当者画面（デモ）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="top">
+<img src="assets/logo.png" alt="makes"><span class="prod">営業部長AI</span><span class="kind">営業担当者</span>
+<span class="sp"></span><span class="chip" id="aiChip"></span>
+<div class="me"><div class="av">D</div><div>担当D<br><span class="muted">新人3か月目</span></div></div>
+</header>
+<div class="app">
+<nav id="nav" aria-label="メニュー">
+<h2>MENU</h2>
+<button data-v="action">今日のアクション</button>
+<button data-v="consult">営業部長AIに相談</button>
+<button data-v="plan">面談前の目的設定</button>
+<button data-v="review">振り返り・AI採点<span class="bd" id="bdReview"></span></button>
+<button data-v="growth">自分の成長</button>
+<div class="foot"><button class="gh" id="reset">デモデータを初期化</button></div>
+</nav>
+<main>
+<div class="lead"><div><small id="vEn"></small><h2 id="vTitle"></h2></div><div id="vSide"></div></div>
+
+<section id="v-action" hidden>
+<div class="tiles" id="aTiles"></div>
+<div class="g2">
+<div class="card"><div class="ch"><h3>紹介をお願いするタイミング</h3><span class="tag a">知見：契約から1か月以内</span></div>
+<div class="scroll"><table class="tbl"><thead><tr><th>お客様（架空）</th><th>状況</th><th class="r">経過</th><th></th></tr></thead><tbody id="aRef"></tbody></table></div><div class="gen" id="aRefOut" aria-live="polite"></div></div>
+<div class="card"><div class="ch"><h3>フォローが止まっているお客様</h3><span class="tag">顧客シャッフル候補</span></div>
+<div class="scroll"><table class="tbl"><thead><tr><th>お客様（架空）</th><th>状況</th><th class="r">連絡なし</th><th></th></tr></thead><tbody id="aFol"></tbody></table></div><div class="gen" id="aFolOut" aria-live="polite"></div></div>
+</div>
+</section>
+
+<section id="v-consult" hidden>
+<div class="g21">
+<div class="card"><div class="ch"><h3>営業部長AIに相談</h3><div class="tabs" id="cTabs"></div></div>
+<div class="chat" id="chat" aria-live="polite"></div>
+<div class="sugg" id="sugg"></div>
+<div class="row"><label for="cIn" class="sr">相談内容</label><input id="cIn" placeholder="相談したいことを入力（Enterで送信）" style="flex:1"><button class="pri" id="cSend">送信</button></div>
+</div>
+<div class="card"><div class="ch"><h3>参照している上長の知見</h3></div><ul id="cKn" style="margin:0;padding-left:18px;display:grid;gap:8px;font-size:14px"></ul></div>
+</div>
+</section>
+
+<section id="v-plan" hidden>
+<div class="g2">
+<div class="card"><div class="ch"><h3>次の面談の情報</h3></div>
+<label class="f" for="pType">面談の種類</label>
+<select id="pType"><option>初回面談</option><option>2回目面談（物件のご提案）</option><option>クロージング面談</option><option>紹介のご依頼</option></select>
+<label class="f" for="pMemo">お客様のメモ（架空）</label>
+<textarea id="pMemo">30代・会社員（上場企業）、年収600万円。知人からの紹介。将来の年金に漠然とした不安がある。投資経験なし。</textarea>
+<div class="row" style="margin-top:14px"><button class="pri" id="pRun">AIと目的を設定する</button><span class="muted" id="pStat" aria-live="polite"></span></div>
+</div>
+<div class="card" id="pOut"><div class="empty">左の情報を入れて「AIと目的を設定する」を押すと、<br>100点・最低70点の着地と進め方が表示されます。</div></div>
+</div>
+</section>
+
+<section id="v-review" hidden>
+<div class="g2"><div class="card" id="rForm"></div><div class="card" id="rOut"></div></div>
+</section>
+
+<section id="v-growth" hidden>
+<div class="kpis" id="gKpis"></div>
+<div class="g3">
+<div class="card"><div class="ch"><h3>アポ数・成約数</h3></div><div class="cv s"><canvas id="gApo" role="img" aria-label="自分のアポ数と成約数の推移"></canvas></div></div>
+<div class="card"><div class="ch"><h3>AI採点の推移</h3></div><div class="cv s"><canvas id="gScore" role="img" aria-label="自分のAI採点の推移"></canvas></div></div>
+<div class="card"><div class="ch"><h3>フェーズ別の習熟度</h3></div><div class="cv s"><canvas id="gMast" role="img" aria-label="自分のフェーズ別習熟度"></canvas></div></div>
+</div>
+</section>
+</main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="assets/common.js"></script>
+<script>
+{
+const V={action:['TODAY','今日のアクション'],consult:['CONSULT','営業部長AIに相談'],plan:['PLANNING','面談前の目的設定'],review:['REVIEW','振り返り・AI採点'],growth:['GROWTH','自分の成長']};
+let v;
+const cur=navInit(V,(nv)=>{v=nv;render()});
+aiChip($('aiChip'));
+$('reset').onclick=()=>{resetDemo();render();toast('デモデータを初期化しました')};
+function render(){
+ setNav(v);Object.keys(V).forEach(k=>$('v-'+k).hidden=k!==v);
+ $('vEn').textContent=V[v][0];$('vTitle').textContent=V[v][1];
+ $('vSide').innerHTML=['consult','plan','review'].includes(v)?`<label class="f" for="bossSel" style="margin-top:0">相談相手（上長）</label><select id="bossSel" style="width:min(100%,240px)">${BOSS.map(b=>`<option value="${b.id}"${b.id===S.boss?' selected':''}>${esc(b.n)}</option>`).join('')}</select>`:'';
+ $('bossSel')?.addEventListener('change',e=>{S.boss=e.target.value;save();render();toast(`相談相手を${bossName()}に切り替えました`)});
+ $('bdReview').textContent=S.recs.filter(x=>x.rep===ME&&x.st==='目的設定済').length||'';
+ ({action:rAction,consult:rChat,plan:rPlan,review:rReview,growth:rGrowth})[v]();
+}
+
+function rAction(){
+ const me=repOf(ME),now=me.apo[5],wait=S.recs.filter(x=>x.rep===ME&&x.st==='目的設定済').length,rp=S.rp[ME];
+ $('aTiles').innerHTML=`<div class="tile"><span>今月のアポイント</span><div class="ring">${ring(now,GOAL_APO)}<div><b>${now}<small style="font-size:14px;color:var(--sub)"> / ${GOAL_APO}件</small></b><div class="muted">あと${Math.max(0,GOAL_APO-now)}件で目標達成</div></div></div></div>
+<div class="tile"><span>振り返り待ちの面談</span><b>${wait}件</b>${wait?'<button data-go="review">振り返りへ</button>':'<button data-go="plan">次の面談の目的を設定</button>'}</div>
+<div class="tile"><span>今週のロープレ課題</span>${rp?`<strong style="font-size:15px;color:var(--brown)">${esc(rp.title)}</strong><span class="tag a" style="justify-self:start">${rp.axis==='grow'?'強みを伸ばす':'弱みを改善する'}</span><ul style="margin:0;padding-left:18px;font-size:13px">${arr(rp.points).map(p=>`<li>${esc(p.name)}（${esc(p.w)}点）</li>`).join('')}</ul>`:'<span class="muted">マネージャーが設計すると、ここに表示されます</span>'}</div>`;
+ const row=(c,i,k)=>`<tr><td><b>${esc(c.id)}</b></td><td class="muted">${esc(c.note)}</td><td class="r"><span class="tag ${k==='fol'&&c.d>=90?'w':''}">${c.d}日</span></td><td class="r"><button data-k="${k}" data-i="${i}" style="min-height:34px;font-size:13px;padding:4px 12px">文面をAIで作成</button></td></tr>`;
+ $('aRef').innerHTML=REF.map((c,i)=>row(c,i,'ref')).join('');$('aFol').innerHTML=FOL.map((c,i)=>row(c,i,'fol')).join('');
+}
+$('aTiles').onclick=e=>{const b=e.target.closest('[data-go]');if(b)location.hash=b.dataset.go};
+async function gen(btn,c,kind){
+ const o=$(kind==='ref'?'aRefOut':'aFolOut');btn.disabled=true;o.textContent='AIが作成しています…';
+ const p=kind==='ref'?`${role()}\n\n上長の知見:\n${knText('intro')}\n\n${c.id}（${c.note}、${c.d}日経過）に、紹介をお願いするLINEの文面を作ってください。押しつけがましくなく、上長の知見に沿って人物像を具体的に示すこと。150字程度、文面のみ。`:`${role()}\n\n上長の知見:\n${knText()}\n\n${c.id}（${c.note}、前回の連絡から${c.d}日）に、久しぶりに連絡するLINEの文面を作ってください。売り込み感を出さず、近況確認から入り、面談の約束につなげること。150字程度、文面のみ。`;
+ const r=await ai(p,false);
+ o.textContent=`【${c.id}への文面】\n`+(r||(kind==='ref'?'先日はご契約いただき、ありがとうございました。お手続きなどで気になる点はございませんか？\nもし同じ職場で、将来の資産形成に関心がありそうな方がいらっしゃれば、一度お話しの機会をいただけると嬉しいです。':'ご無沙汰しております。その後、お変わりなくお過ごしでしょうか。\n最近、金利の動きが少し変わってきたため、お持ちの物件の状況を一度ご報告できればと思いご連絡しました。15分ほどお時間をいただけますか？')+'\n'+NOTE);
+ btn.disabled=false;
+}
+['aRef','aFol'].forEach(id=>$(id).onclick=e=>{const b=e.target.closest('[data-k]');if(b)gen(b,(b.dataset.k==='ref'?REF:FOL)[+b.dataset.i],b.dataset.k)});
+
+function rChat(){
+ $('cTabs').innerHTML=PH.map(p=>`<button data-p="${p.id}" aria-pressed="${p.id===S.ct}">${p.n}</button>`).join('');
+ const m=S.chat[S.ct],c=$('chat');c.innerHTML='';
+ if(!m.length){const d=document.createElement('div');d.className='msg a';d.textContent=`${phn(S.ct)}について、${bossName()}の考え方で答えます。下の質問例を押すか、自由に入力してください。`;c.append(d)}
+ m.forEach(x=>{const d=document.createElement('div');d.className='msg '+x.r;d.textContent=x.t;c.append(d)});
+ c.scrollTop=c.scrollHeight;
+ $('sugg').innerHTML=SUGG[S.ct].map(s=>`<button>${esc(s)}</button>`).join('');
+ $('cKn').innerHTML=knList(S.ct).map(t=>{const s=src(t);return `<li>${s[1]==='成功例'?'<span class="tag g">成功例</span> ':''}${esc(s[2])}</li>`}).join('')||'<li class="muted">知見がありません</li>';
+}
+$('cTabs').onclick=e=>{const b=e.target.closest('[data-p]');if(b){S.ct=b.dataset.p;save();rChat()}};
+$('sugg').onclick=e=>{const b=e.target.closest('button');if(b){$('cIn').value=b.textContent;send()}};
+$('cSend').onclick=send;$('cIn').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()};
+const FB={intro:'ご契約から1か月以内に、まず手続きの満足度を確認しましょう。満足の言葉が出たタイミングで「同じ職場で資産形成に関心がありそうな方はいらっしゃいますか」と、人物像を具体的にしてお願いするのが効果的です。',sales:'クロージングを急ぐ前に、不動産価格の長期の推移や今後の金利の見通しを先にお伝えし、「なぜ今考えるべきか」に納得していただくことが先です。面談前に、今日の100点と最低70点を決めておきましょう。',close:'金融機関の要望は、そのまま伝えずに背景から説明しましょう。「審査を確実に通すために、銀行から追加で確認したいとご連絡がありました」と枕言葉をつけ、書類は期限と理由をセットでお願いします。'};
+async function send(){
+ const t=$('cIn').value.trim();if(!t){$('cIn').focus();return}
+ const ph=S.ct,m=S.chat[ph];m.push({r:'u',t});$('cIn').value='';
+ const a={r:'a',t:'考えています…'};m.push(a);rChat();
+ const hist=m.slice(0,-1).map(x=>(x.r==='u'?'新人':'営業部長AI')+'：'+x.t).join('\n');
+ const r=await ai(`${role()}\nいまは「${phn(ph)}」フェーズの相談です。\n\n上長の知見:\n${knText(ph)}\n\nここまでの会話:\n${hist}\n\n新人の最後の相談に、上長の口調で、具体的な言い回しの例を1つ含めて200字程度で答えてください。見出しや記号での装飾はしないでください。`,false);
+ a.t=r||FB[ph]+'\n'+NOTE;save();if(v==='consult'&&S.ct===ph)rChat();
+}
+
+$('pRun').onclick=async()=>{
+ const type=$('pType').value,memo=$('pMemo').value.trim();if(!memo){$('pMemo').focus();return}
+ busy($('pRun'),'pStat',true,'AIが目的を考えています…');
+ let r=await ai(`${role()}\n新人が次の面談の目的を決めるのを手伝います。\n\n上長の知見:\n${knText()}\n\n面談の種類：${type}\nお客様のメモ：${memo}\n\n次のJSONだけを返してください：{"g100":"今回の面談の100点（理想の着地）を30字以内","g70":"最低限これだけは達成したい70点の着地を30字以内","steps":["面談の進め方を3〜4ステップ、各40字以内"],"ask":["必ず聞くべき質問を3つ、お客様への言い回しで"],"caution":"上長の知見から、この面談で特に気をつける点を60字以内"}`,true);
+ if(!r||!r.g100)r={g100:type.includes('クロージング')?'申込の合意をいただく':'次回、物件のご提案の場をいただく',g70:'次回の面談日程をその場で確定する',steps:['前回の振り返りと今日のゴールの共有','年金・老後資金の不安を本人の言葉で話してもらう','面談の中盤で次回の日程を仮押さえする','不動産価格の長期推移と金利の見通しを伝える'],ask:['老後の資金について、今どんなことを考えていらっしゃいますか？','今の貯蓄のペースだと、60歳時点でどのくらいになりそうですか？','次回、具体的な数字でお見せしてもよろしいですか？'],caution:'前提知識を伝える前にクロージングを急がないこと。',_s:true};
+ S.plan={type,...r};save();busy($('pRun'),'pStat',false);rPlan();
+};
+function rPlan(){
+ const r=S.plan;if(!r)return;
+ $('pOut').innerHTML=`<div class="ch"><h3>${esc(r.type)}の目的</h3></div>
+<div class="goals"><div class="goal"><b>100点（理想の着地）</b><p>${esc(r.g100)}</p></div><div class="goal min"><b>最低70点（これだけは達成）</b><p>${esc(r.g70)}</p></div></div>
+<div class="sec"><h4>面談の進め方</h4><ol class="tl">${arr(r.steps).map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol></div>
+<div class="sec"><h4>必ず聞く質問</h4><table class="tbl"><tbody>${arr(r.ask).map((s,i)=>`<tr><td class="muted" style="width:2.5em">Q${i+1}</td><td>${esc(s)}</td></tr>`).join('')}</tbody></table></div>
+<div class="sec note"><b>上長からのひとこと</b><br>${esc(r.caution)}</div>
+${r._s?`<p class="muted">${NOTE}</p>`:''}
+<div class="row" style="margin-top:16px"><button class="pri" id="pSave">この目的で面談へ（上長に共有）</button></div>`;
+ $('pSave').onclick=()=>{const id=++S.seq;S.recs.unshift({id,rep:ME,type:r.type,g100:r.g100,g70:r.g70,score:null,ai:null,st:'目的設定済',cmt:'',isNew:true});S.cur=id;S.plan=null;save();$('pOut').innerHTML='<div class="empty">上長に共有しました。</div>';toast('目的を上長に共有しました。面談後は「振り返り・AI採点」へ');location.hash='review'};
+}
+
+function rReview(){
+ const mine=S.recs.filter(x=>x.rep===ME&&x.st==='目的設定済');
+ if(!mine.length){$('rForm').innerHTML=`<div class="empty">振り返る面談がありません。<br>まず「面談前の目的設定」で目的を決めてください。<div style="margin-top:14px"><button class="pri" id="goPlan">面談前の目的設定へ</button></div></div>`;$('goPlan').onclick=()=>location.hash='plan';if(!S.rev&&!$('done'))$('rOut').innerHTML='<div class="empty">面談の目的を設定すると、ここで振り返りができます。</div>';return}
+ const c=mine.find(x=>x.id===S.cur)||mine[0];S.cur=c.id;
+ $('rForm').innerHTML=`<div class="ch"><h3>${esc(c.type)}の振り返り</h3></div>
+<div class="goals"><div class="goal"><b>100点</b><p>${esc(c.g100)}</p></div><div class="goal min"><b>最低70点</b><p>${esc(c.g70)}</p></div></div>
+<label class="f">自己評価：今日の面談は何点でしたか？</label><div class="tabs" id="rScores">${[100,90,80,70,60,50].map(n=>`<button data-n="${n}" aria-pressed="${n===S.score}" style="min-width:58px">${n===50?'50以下':n}</button>`).join('')}</div>
+<label class="f" for="rTrans">商談の記録（商談同席AIの書き起こし・架空）</label><textarea id="rTrans" style="min-height:190px">${esc(TRANS)}</textarea>
+<div class="row" style="margin-top:14px"><button class="pri" id="rRun">AIが採点・講評する</button><span class="muted" id="rStat" aria-live="polite"></span></div>`;
+ $('rScores').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.score=+b.dataset.n;$('rScores').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+ $('rRun').onclick=()=>runReview(c);
+ if(S.rev&&S.rev.cid===c.id)rRev();else $('rOut').innerHTML='<div class="empty">商談の記録を入れて「AIが採点・講評する」を押すと、<br>目的に照らした客観的な点数と講評が表示されます。</div>';
+}
+async function runReview(c){
+ const tr=$('rTrans').value.trim();if(!tr){$('rTrans').focus();return}
+ busy($('rRun'),'rStat',true,'AIが商談の記録を読んで採点しています…');
+ const pts=arr(S.rp[ME]?.points).length?S.rp[ME].points:DEFPTS;
+ let r=await ai(`${role()}\n新人の面談を、商談の記録をもとに客観的に採点します。自己評価に引きずられず、記録に書かれた事実だけで判断してください。\n\n上長の知見:\n${knText()}\n\n面談の種類：${c.type}\n100点の目的：${c.g100}\n最低70点：${c.g70}\n評価観点（配点）：${pts.map(x=>`${x.name}（${x.w}点）：${x.look}`).join('／')}\n本人の自己評価：${S.score}点\n\n商談の記録:\n${tr}\n\n次のJSONだけを返してください：{"aiScore":0から100の整数,"a100":"達成 または 未達","a70":"達成 または 未達","points":[{"name":"評価観点名","got":得点,"max":配点,"why":"記録にもとづく理由を40字以内"}],"evidence":["根拠となる記録の一節を20字以内で2つ"],"gap":"自己評価との差についてのコメントを50字以内","good":["良かった点を2つ、各40字以内"],"imp":["改善点を2つ、上長の知見に照らして各50字以内"],"next":"次の面談でやるべき一手を50字以内","cmt":"マネージャー向けのひとこと要約を25字以内"}`,true);
+ if(!r||typeof r.aiScore!=='number')r={aiScore:58,a100:'未達',a70:'未達',points:[{name:'ニーズ喚起',got:20,max:25,why:'前回の不安を振り返り、お客様の言葉を引き出せている'},{name:'前提知識の提供',got:16,max:25,why:'不動産と金利に触れたが、根拠の数字がなく説得力が弱い'},{name:'合意形成',got:12,max:25,why:'「今すぐでなくても」に対し、理由を聞かずに引いている'},{name:'次回アクションの確定',got:10,max:25,why:'資料送付で終わり、次回の日程が決まっていない'}],evidence:['今すぐ始めなくてもいいかな','資料をお送りしますので'],gap:'自己評価より22点低い。最低70点の「次回日程の確定」が未達のため。',good:['前回の不安を振り返り、本人の言葉で話してもらえた','金利と不動産の話題を自然に出せた'],imp:['「今すぐでなくても」の理由を一度聞いてから答える','次回の日程は面談の中盤で仮押さえする'],next:'冒頭で前回の不安を振り返り、中盤で次回の日程を押さえる',cmt:'日程確定が未達。中盤での仮押さえを',_s:true};
+ S.rev={cid:c.id,self:S.score,...r};save();busy($('rRun'),'rStat',false);rRev();
+}
+function rRev(){
+ const r=S.rev,self=r.self??S.score,diff=r.aiScore-self,P=arr(r.points);
+ $('rOut').innerHTML=`<div class="ch"><h3>AIの採点結果</h3>${Math.abs(diff)>=15?`<span class="tag w">自己評価と${Math.abs(diff)}点の差</span>`:''}</div>
+<div class="vs"><div><span>自己評価</span><b>${self}点</b></div><div class="ai"><span>AI採点（目的に照らした客観評価）</span><b>${esc(r.aiScore)}点</b></div></div>
+<div class="row" style="margin-top:10px"><span class="muted">100点の目的</span><span class="tag ${r.a100==='達成'?'g':'w'}">${esc(r.a100)}</span><span class="muted">最低70点</span><span class="tag ${r.a70==='達成'?'g':'w'}">${esc(r.a70)}</span></div>
+<div class="sec"><h4>観点別の採点</h4><div class="cv s"><canvas id="cRev" role="img" aria-label="観点別の得点率"></canvas></div>
+<table class="tbl">${P.map(x=>`<tr><td>${esc(x.name)}</td><td style="width:44%">${mbar(+x.got||0,+x.max||1,(+x.got/(+x.max||1))<.6?'w':'',`${esc(x.got)}/${esc(x.max)}`)}</td></tr><tr><td colspan="2" class="muted" style="padding-top:0">${esc(x.why)}</td></tr>`).join('')}</table></div>
+<div class="sec"><h4>根拠にした記録</h4>${arr(r.evidence).map(s=>`<span class="tag" style="margin:0 4px 4px 0">「${esc(s)}」</span>`).join('')}<p style="margin:6px 0 0;font-size:14px">${esc(r.gap)}</p></div>
+<div class="sec gi"><div><h4>良かった点</h4><ul>${arr(r.good).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div><div><h4>改善点</h4><ul>${arr(r.imp).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></div>
+<div class="sec note"><b>次の一手</b><br>${esc(r.next)}</div>
+${r._s?`<p class="muted">${NOTE}</p>`:''}
+<div class="row" style="margin-top:16px"><button class="pri" id="rSave">上長に報告する</button></div>`;
+ chart('cRev',{type:'radar',data:{labels:P.map(x=>x.name),datasets:[{label:'得点率',data:P.map(x=>Math.round(+x.got/(+x.max||1)*100)),borderColor:C.brown2,backgroundColor:'rgba(176,141,87,.25)',pointBackgroundColor:C.brown2}]},options:{plugins:{legend:{display:false}},scales:radarScale}});
+ $('rSave').onclick=()=>{const x=S.recs.find(y=>y.id===r.cid);if(x)Object.assign(x,{score:self,ai:r.aiScore,st:'報告済',cmt:r.cmt,good:r.good,imp:r.imp,next:r.next,isNew:true});S.rev=null;save();$('rOut').innerHTML='<div class="empty" id="done">上長に報告しました。<br>管理者画面の「チームの状況」に反映されています。</div>';toast('上長に報告しました');render()};
+}
+
+function rGrowth(){
+ const r=repOf(ME),s=last(r.score),ps=prev(r.score);
+ $('gKpis').innerHTML=[['','入社からの日数',r.days+'日',r.lv],[r.first<=GOAL_DAYS?'g':'w','初契約までの日数',r.first+'日',r.first<=GOAL_DAYS?'目標90日以内':'目標超過'],['','今月のアポ数',`${r.apo[5]}<small> / ${GOAL_APO}件</small>`,'目標まであと'+(GOAL_APO-r.apo[5])+'件'],['','AI採点（最新）',s+'点',`前月比 ${s-ps>=0?'+':''}${s-ps}点`]].map(k=>`<div class="kpi ${k[0]}"><span>${k[1]}</span><b>${k[2]}</b><i>${k[3]}</i></div>`).join('');
+ chart('gApo',{type:'bar',data:{labels:MON,datasets:[{label:'アポ数',data:r.apo,backgroundColor:C.brown2,borderRadius:4},{label:'成約数',data:r.deal,backgroundColor:C.gold,borderRadius:4},{type:'line',label:'目標アポ',data:MON.map(()=>GOAL_APO),borderColor:C.sub,borderDash:[5,4],pointRadius:0,borderWidth:1.5}]},options:{scales:{y:{beginAtZero:true,max:10,ticks:{precision:0}},x:{grid:{display:false}}}}});
+ chart('gScore',{type:'line',data:{labels:MON,datasets:[{label:'AI採点',data:r.score,borderColor:C.brown2,backgroundColor:C.brown2,tension:.3,pointRadius:4},{label:'目安70点',data:MON.map(()=>70),borderColor:C.sub,borderDash:[5,4],pointRadius:0,borderWidth:1.5}]},options:{scales:{y:{min:0,max:100},x:{grid:{display:false}}}}});
+ chart('gMast',{type:'radar',data:{labels:PH.map(p=>p.n),datasets:[{label:'自分',data:PH.map(p=>r.mast[p.id]),borderColor:C.brown2,backgroundColor:'rgba(176,141,87,.25)',pointBackgroundColor:C.brown2},{label:'担当E（成功モデル）',data:PH.map(p=>REPS[4].mast[p.id]),borderColor:C.ok,backgroundColor:'transparent',borderDash:[5,4],pointRadius:2}]},options:{scales:radarScale}});
+}
+v=cur();render();
+}
+</script>
+</body>
+</html>

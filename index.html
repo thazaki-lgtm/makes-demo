@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>営業部長AI デモ｜メイクス様向けご提案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+body{background:linear-gradient(180deg,#f3ede6 0%,#fbf9f6 60%,#fff 100%);min-height:100vh}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px 32px}
+.bar img{height:30px}
+.bar .t{font-weight:700;color:var(--brown);letter-spacing:.06em;border-left:1px solid var(--line);padding-left:16px}
+.bar .t small{display:block;font-weight:400;font-size:12px;color:var(--sub);letter-spacing:0}
+.seg{margin-left:auto;display:flex;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{border:0;min-height:36px;padding:4px 16px;font-size:13px;background:transparent}
+.seg button[aria-pressed=true]{background:var(--brown);color:#fff;font-weight:700}
+.stage{display:flex;justify-content:center;gap:4%;padding:8px 32px 0;align-items:flex-start}
+.unit{display:grid;justify-items:center;gap:14px;width:min(100%,calc((100vh - 250px) * 1.5));transition:opacity .2s}
+.dual .unit{width:47%}
+.dual .base{width:106%;margin-left:-3%}
+.unit[hidden]{display:none}
+.unit.dim{opacity:.45}
+.cap{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--brown);font-weight:700}
+.cap a{font-size:12px;color:var(--gold);font-weight:400}
+.mac{width:100%}
+.lid{background:#1c1c1e;border-radius:18px 18px 6px 6px;padding:2.3% 2.3% 3%;position:relative;box-shadow:0 0 0 1px #3a3a3c inset,0 24px 50px -20px rgba(60,40,20,.45)}
+.lid::before{content:"";position:absolute;top:1%;left:50%;transform:translateX(-50%);width:.9%;aspect-ratio:1;border-radius:50%;background:#3a3a3c}
+.screen{aspect-ratio:16/10;background:#fff;border-radius:4px;overflow:hidden;position:relative}
+.screen iframe{position:absolute;left:0;top:0;width:1440px;height:900px;border:0;transform-origin:0 0}
+.base{height:0;padding-bottom:3.2%;width:112%;margin-left:-6%;background:linear-gradient(180deg,#e2e2e6 0%,#c7c7cc 55%,#9d9da3 100%);border-radius:0 0 14px 14px;position:relative}
+.base::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:15%;height:40%;background:#b1b1b6;border-radius:0 0 10px 10px}
+.guide{max-width:1100px;margin:22px auto 32px;padding:0 32px}
+.gbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 18px;display:grid;gap:10px}
+.gtop{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.gtop b{color:var(--brown)}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.steps button{width:34px;min-height:34px;padding:0;font-family:Poppins,sans-serif}
+.steps button[aria-current=true]{background:var(--brown);border-color:var(--brown);color:#fff}
+.steps button.done{border-color:var(--gold);color:var(--gold)}
+.gtext{font-size:15px}
+.gtext span{display:inline-block;font-size:12px;color:#fff;background:var(--gold);border-radius:999px;padding:1px 10px;margin-right:8px}
+.gtop .sp{margin-left:auto}
+@media(max-width:900px){.stage{flex-direction:column;align-items:center}.dual .unit{width:100%}.seg{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="bar">
+<img src="assets/logo.png" alt="makes"><div class="t">営業部長AI デモ<small>データはすべて架空のサンプルです</small></div>
+<div class="seg" role="group" aria-label="表示の切替">
+<button data-m="user">営業担当者画面</button><button data-m="admin">管理者画面</button><button data-m="dual">2画面を並べる</button>
+</div>
+</div>
+<div class="stage" id="stage">
+<div class="unit" id="u-user"><div class="cap">営業担当者画面<a href="user.html" target="_blank" rel="noopener">別タブで全画面表示</a></div><div class="mac"><div class="lid"><div class="screen"><iframe id="f-user" src="user.html#action" title="営業担当者画面"></iframe></div></div><div class="base"></div></div></div>
+<div class="unit" id="u-admin"><div class="cap">管理者画面<a href="admin.html" target="_blank" rel="noopener">別タブで全画面表示</a></div><div class="mac"><div class="lid"><div class="screen"><iframe id="f-admin" src="admin.html#team" title="管理者画面"></iframe></div></div><div class="base"></div></div></div>
+</div>
+<div class="guide"><div class="gbox">
+<div class="gtop"><b>デモの進め方</b><div class="steps" id="steps"></div><span class="sp"></span><button id="prev">前へ</button><button class="pri" id="next">次へ</button><button class="gh" id="reset" style="font-size:12px;color:var(--sub)">デモデータを初期化</button></div>
+<div class="gtext" id="gtext" aria-live="polite"></div>
+</div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const G=[
+{a:'admin',h:'knowledge',t:'本番での知見の集め方（ヒアリング全3回）と、AIに登録された上長の知見を見せます。'},
+{a:'user',h:'action',t:'営業担当者の「今日のアクション」。紹介依頼の「文面をAIで作成」を押し、量を増やす行動の支援を見せます。'},
+{a:'user',h:'plan',t:'「AIと目的を設定する」を押し、100点・最低70点を決めて「この目的で面談へ」を押します。'},
+{a:'user',h:'review',t:'「AIが採点・講評する」で自己評価とAI採点の差を見せ、「上長に報告する」を押します。'},
+{a:'admin',h:'team',t:'管理者画面に、いま報告した結果が届いています。通知、数字の推移、購入アポの成約率を見せます。'},
+{a:'admin',h:'team-4',t:'担当Eの面談で「成功例として知見に追加」を押し、「知見の登録」に成功例が増えたことを確認します。'},
+{a:'admin',h:'person-B',t:'担当Bを選び、「弱みを改善する」でロープレを設計し、「次の1on1の準備をする」を押します。'}];
+let mode='user',g=0,seen=new Set();
+function fit(){document.querySelectorAll('.screen').forEach(s=>{const f=s.querySelector('iframe');f.style.transform=`scale(${s.clientWidth/1440})`})}
+const ro=new ResizeObserver(fit);document.querySelectorAll('.screen').forEach(s=>ro.observe(s));
+function setMode(m){mode=m;document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+ $('stage').classList.toggle('dual',m==='dual');$('u-user').hidden=m==='admin';$('u-admin').hidden=m==='user';requestAnimationFrame(fit);mark()}
+function mark(){const a=G[g].a;$('u-user').classList.toggle('dim',mode==='dual'&&a!=='user');$('u-admin').classList.toggle('dim',mode==='dual'&&a!=='admin')}
+function go(i){g=i;seen.add(i);const s=G[i];if(mode!=='dual')setMode(s.a);const f=$('f-'+s.a);
+ try{if(f.contentWindow.location.pathname.endsWith(s.a+'.html'))f.contentWindow.location.hash=s.h;else f.src=s.a+'.html#'+s.h}catch(e){f.src=s.a+'.html#'+s.h}
+ $('steps').innerHTML=G.map((x,j)=>`<button data-i="${j}" aria-current="${j===g}" class="${seen.has(j)&&j!==g?'done':''}" aria-label="ステップ${j+1}">${j+1}</button>`).join('');
+ $('gtext').innerHTML=`<span>${s.a==='user'?'営業担当者画面':'管理者画面'}</span>${s.t}`;$('prev').disabled=g===0;$('next').textContent=g===G.length-1?'最初に戻る':'次へ';mark()}
+document.querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)};
+$('steps').onclick=e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.i)};
+$('prev').onclick=()=>g>0&&go(g-1);
+$('next').onclick=()=>go(g<G.length-1?g+1:0);
+$('reset').onclick=()=>{try{localStorage.removeItem('makes-eigyo-ai-demo-v1')}catch(e){}['user','admin'].forEach(a=>$('f-'+a).contentWindow.location.reload());seen.clear();go(0)};
+setMode('admin');go(0);
+}
+</script>
+</body>
+</html>
